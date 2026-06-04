@@ -1,0 +1,76 @@
+import { FaEllipsisV } from "react-icons/fa";
+import { useI18n } from "../../../components/Language/useI18n";
+
+interface ChatHeaderProps {
+  selectedChat: {
+    name?: string;
+    avatar?: string;
+    isOnline?: boolean;
+    listing?: {
+      item?: {
+        title?: string;
+      };
+    };
+  } | null;
+  isDarkMode?: boolean;
+}
+
+const ChatHeader = ({ selectedChat, isDarkMode = false }: ChatHeaderProps) => {
+  if (!selectedChat) return null;
+
+  const t = useI18n();
+  const loadingName = t("chat.loadingName");
+  const displayName = selectedChat.name || t("chat.unknownUser");
+  const displayAvatar = selectedChat.avatar || 'https://ui-avatars.com/api/?name=User&background=3B82F6&color=ffffff';
+
+  return (
+    <div className={`border-b px-6 py-3 ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <img
+              src={displayAvatar}
+              alt={displayName}
+              className="w-10 h-10 rounded-full"
+            />
+            {selectedChat.isOnline && (
+              <div className={`absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 rounded-full ${isDarkMode ? 'border-gray-800' : 'border-white'}`}></div>
+            )}
+          </div>
+          <div>
+            <h2 className={`font-semibold flex items-center gap-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+              {displayName}
+              {displayName === loadingName && (
+                <div className="flex gap-1">
+                  <div className="w-2 h-2 bg-[#3B82F6] rounded-full animate-bounce" style={{ animationDelay: '0ms' }}></div>
+                  <div className="w-2 h-2 bg-[#3B82F6] rounded-full animate-bounce" style={{ animationDelay: '150ms' }}></div>
+                  <div className="w-2 h-2 bg-[#3B82F6] rounded-full animate-bounce" style={{ animationDelay: '300ms' }}></div>
+                </div>
+              )}
+            </h2>
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+              <span className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
+                {selectedChat.listing
+                  ? `${selectedChat.listing.item?.title || "N/A"}`
+                  : t("chat.lastActive")}
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        {/* Action buttons */}
+        <div className="flex items-center gap-2">
+          <button 
+            className={`p-2 transition-colors ${isDarkMode ? 'text-gray-400 hover:text-gray-200' : 'text-gray-500 hover:text-gray-700'}`}
+            title={t("chat.headerTitle")}
+          >
+            <FaEllipsisV className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ChatHeader;
