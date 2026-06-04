@@ -44,6 +44,7 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
 
+    @Transactional
     @Override
     public LoginResponse login(LoginRequest request) {
         User user = userRepository.findByEmail(request.getEmail())
@@ -69,8 +70,8 @@ public class AuthServiceImpl implements AuthService {
         }
     }
 
-    @Override
     @Transactional
+    @Override
     public LoginResponse loginWithGoogle(String email, String name, String googleId) {
         User user = userRepository.findByEmail(email).orElse(null);
 
@@ -101,12 +102,12 @@ public class AuthServiceImpl implements AuthService {
             userRepository.save(user);
         }
 
-        CustomUserDetails userDetails = (CustomUserDetails) userDetailsService.loadUserByUsername(email);
-        return generateAndSaveTokens(userDetails);
+        return generateAndSaveTokens(
+                (CustomUserDetails) userDetailsService.loadUserByUsername(email));
     }
 
-    @Override
     @Transactional
+    @Override
     public LoginResponse refresh(HttpServletRequest request) {
         String authHeader = request.getHeader("Authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
@@ -132,17 +133,30 @@ public class AuthServiceImpl implements AuthService {
         }
 
         if (stored.getExpiresAt().isBefore(Instant.now())) {
-            stored.setRevoked(true);
-            refreshTokenRepository.save(stored);
+            refreshTokenRepository.delete(stored);
             throw new AppException(ErrorCode.REFRESH_TOKEN_EXPIRED);
         }
 
         String email = jwt.getClaim("email");
-        CustomUserDetails user = (CustomUserDetails) userDetailsService.loadUserByUsername(email);
-        return generateAndSaveTokens(user);
+        return generateAndSaveTokens(
+                (CustomUserDetails) userDetailsService.loadUserByUsername(email));
     }
 
+    @Transactional
+    @Override
+    public LoginResponse generateTokensForUser(String email) {
+        return generateAndSaveTokens(
+                (CustomUserDetails) userDetailsService.loadUserByUsername(email));
+    }
+
+    /**
+     * Deletes all existing refresh tokens for the user, then generates and saves new ones.
+     * Must be called from a @Transactional context.
+     */
     private LoginResponse generateAndSaveTokens(CustomUserDetails user) {
+        // Revoke all existing refresh tokens for this user (single active session)
+        refreshTokenRepository.deleteByEmail(user.getUsername());
+
         String accessToken = jwtService.generateAccessToken(user);
         String refreshToken = jwtService.generateRefreshToken(user);
 

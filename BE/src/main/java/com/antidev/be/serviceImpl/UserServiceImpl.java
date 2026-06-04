@@ -51,8 +51,12 @@ public class UserServiceImpl implements UserService {
         String normalizedRoleName = createUser.getRoleName() == null
                 ? "" : createUser.getRoleName().trim().toUpperCase();
 
+        // Normalize legacy role names
         if ("RENTER".equals(normalizedRoleName) || "STUDENT".equals(normalizedRoleName)) {
             normalizedRoleName = "LEARNER";
+        }
+        if ("MENTOR".equals(normalizedRoleName)) {
+            normalizedRoleName = "TEACHER";
         }
         if (normalizedRoleName.isBlank()) {
             normalizedRoleName = "LEARNER";
@@ -93,6 +97,11 @@ public class UserServiceImpl implements UserService {
     public User findByEmail(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        return userRepository.existsByEmail(email);
     }
 
     @Override

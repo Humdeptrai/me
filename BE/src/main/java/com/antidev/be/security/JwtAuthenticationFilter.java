@@ -75,7 +75,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
         } catch (JwtException e) {
-            log.error("JWT_FILTER invalid token: {}", e.getMessage());
+            if (e.getMessage() != null && e.getMessage().contains("expired")) {
+                log.debug("JWT_FILTER expired token, skipping authentication");
+            } else {
+                log.warn("JWT_FILTER invalid token: {}", e.getMessage());
+            }
+            SecurityContextHolder.clearContext();
+        } catch (Exception e) {
+            log.debug("JWT_FILTER could not authenticate: {}", e.getMessage());
             SecurityContextHolder.clearContext();
         }
 

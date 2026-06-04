@@ -9,8 +9,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2026-06-03T22:05:06+0700",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.46.0.v20260407-0427, environment: Java 21.0.10 (Eclipse Adoptium)"
+    date = "2026-06-04T17:14:38+0700",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 22.0.1 (Oracle Corporation)"
 )
 @Component
 public class UserMapperImpl implements UserMapper {
@@ -26,15 +26,15 @@ public class UserMapperImpl implements UserMapper {
         userResponse.userId( user.getUserId() );
         userResponse.role( mapRoleName( user.getRole() ) );
         userResponse.age( calculateAge( user.getDateOfBirth() ) );
-        userResponse.active( user.isActive() );
-        userResponse.createdAt( user.getCreatedAt() );
-        userResponse.dateOfBirth( user.getDateOfBirth() );
+        userResponse.userName( user.getUserName() );
         userResponse.email( user.getEmail() );
-        userResponse.emailVerified( user.getEmailVerified() );
         userResponse.gender( user.getGender() );
         userResponse.phone( user.getPhone() );
+        userResponse.dateOfBirth( user.getDateOfBirth() );
+        userResponse.createdAt( user.getCreatedAt() );
         userResponse.updatedAt( user.getUpdatedAt() );
-        userResponse.userName( user.getUserName() );
+        userResponse.active( user.isActive() );
+        userResponse.emailVerified( user.getEmailVerified() );
 
         return userResponse.build();
     }

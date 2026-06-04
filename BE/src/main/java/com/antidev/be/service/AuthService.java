@@ -8,4 +8,5 @@ public interface AuthService {
     LoginResponse login(LoginRequest loginRequest);
     LoginResponse refresh(HttpServletRequest refreshRequest);
     LoginResponse loginWithGoogle(String email, String name, String googleId);
+    LoginResponse generateTokensForUser(String email);
 }

@@ -178,7 +178,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3.5">
+    <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
       <div className="grid grid-cols-12 gap-3">
         <div className="col-span-7">
           <div className="relative">

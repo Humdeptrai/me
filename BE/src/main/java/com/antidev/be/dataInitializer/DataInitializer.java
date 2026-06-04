@@ -30,8 +30,8 @@ public class DataInitializer implements CommandLineRunner {
 
     private void seedUsers() {
         Role adminRole = createRoleIfNotExist("ADMIN", "System Administrator");
-        Role mentorRole = createRoleIfNotExist("MENTOR", "Skill Mentor");
-        Role learnerRole = createRoleIfNotExist("LEARNER", "Skill Learner");
+        Role teacherRole = createRoleIfNotExist("TEACHER", "Teacher");
+        Role learnerRole = createRoleIfNotExist("LEARNER", "Learner");
 
         if (userRepository.count() == 0) {
             User admin = User.builder()
@@ -45,14 +45,14 @@ public class DataInitializer implements CommandLineRunner {
                     .active(true)
                     .build();
 
-            User mentor = User.builder()
-                    .userName("Mentor")
+            User teacher = User.builder()
+                    .userName("Teacher")
                     .gender("Female")
-                    .email("mentor@gmail.com")
+                    .email("teacher@gmail.com")
                     .passwordHash(passwordEncoder.encode("12345678"))
                     .phone("0123456789")
                     .dateOfBirth(LocalDate.of(1990, 1, 2))
-                    .role(mentorRole)
+                    .role(teacherRole)
                     .active(true)
                     .build();
 
@@ -67,7 +67,7 @@ public class DataInitializer implements CommandLineRunner {
                     .active(true)
                     .build();
 
-            userRepository.saveAll(List.of(admin, mentor, learner));
+            userRepository.saveAll(List.of(admin, teacher, learner));
         }
     }
 

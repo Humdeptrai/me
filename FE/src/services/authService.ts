@@ -25,12 +25,19 @@ const authService = {
     return response.data;
   },
 
-  loginGoogle: async (code: string): Promise<ApiResponse<LoginGoogleResponse>> => {
+  loginGoogle: async (code: string): Promise<ApiResponse<LoginResponse>> => {
     const payload = { code };
-    const response = await api.post<ApiResponse<LoginGoogleResponse>>(
+    const response = await api.post<ApiResponse<LoginResponse>>(
       "/auth/google",
       payload,
     );
+
+    if (response.data && response.data.code === 200) {
+      const { accessToken, refreshToken } = response.data.result;
+      localStorage.setItem("accessToken", accessToken);
+      localStorage.setItem("refreshToken", refreshToken);
+    }
+
     return response.data;
   },
 
@@ -47,10 +54,18 @@ const authService = {
     return response.data;
   },
 
-  registerConfirm: (email: string, otp: string): Promise<ApiResponse<void>> => {
-    return api.get<unknown, ApiResponse<void>>("/auth/register/confirm", {
+  registerConfirm: async (email: string, otp: string): Promise<ApiResponse<LoginResponse>> => {
+    const response = await api.get<ApiResponse<LoginResponse>>("/auth/register/confirm", {
       params: { email, otp },
     });
+
+    if (response.data && response.data.code === 200) {
+      const { accessToken, refreshToken } = response.data.result;
+      localStorage.setItem("accessToken", accessToken);
+      localStorage.setItem("refreshToken", refreshToken);
+    }
+
+    return response.data;
   },
 
   forgotPassword: (email: string): Promise<ApiResponse<void>> => {

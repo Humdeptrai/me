@@ -1,6 +1,7 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { Result, Button, Spin } from "antd";
+import type { AxiosError } from "axios";
 import authService from "../../../services/authService";
 import { useI18n } from "../../../components/Language/useI18n";
 
@@ -11,35 +12,35 @@ const ConfirmRegister: React.FC = () => {
   const [status, setStatus] = useState<"loading" | "success" | "error">(
     "loading",
   );
+  const [errorMsg, setErrorMsg] = useState("");
 
-  // Flag để chống gọi API 2 lần do StrictMode hoặc Re-render
-  const initialized = useRef(false);
-  const isCalled = useRef(false);
+  const email = searchParams.get("email");
+  const otp = searchParams.get("otp");
 
   useEffect(() => {
-    const autoVerify = async () => {
-      if (initialized.current) return;
+    if (!email || !otp) {
+      setStatus("error");
+      setErrorMsg("Invalid verification link.");
+      return;
+    }
 
-      const email = searchParams.get("email");
-      const otp = searchParams.get("otp");
+    let cancelled = false;
 
-      if (isCalled.current || !email || !otp) return;
-
-      isCalled.current = true;
-
-      initialized.current = true;
-
+    const verify = async () => {
       try {
         await authService.registerConfirm(email, otp);
-        setStatus("success");
+        if (!cancelled) setStatus("success");
       } catch (error: unknown) {
-        console.error(error);
+        if (cancelled) return;
+        const axiosError = error as AxiosError<{ message?: string }>;
+        setErrorMsg(axiosError.response?.data?.message || "");
         setStatus("error");
       }
     };
 
-    autoVerify();
-  }, [searchParams]);
+    verify();
+    return () => { cancelled = true; };
+  }, [email, otp]);
 
   return (
     <div
@@ -66,8 +67,8 @@ const ConfirmRegister: React.FC = () => {
           title={t("auth.confirmSuccessTitle")}
           subTitle={t("auth.confirmSuccessSubtitle")}
           extra={[
-            <Button type="primary" key="login" onClick={() => navigate("/")}>
-              {t("auth.loginNow")}
+            <Button type="primary" key="home" onClick={() => navigate("/")}>
+              {t("auth.backToHome") ?? "Về trang chủ"}
             </Button>,
           ]}
         />
@@ -77,8 +78,11 @@ const ConfirmRegister: React.FC = () => {
         <Result
           status="error"
           title={t("auth.confirmErrorTitle")}
-          subTitle={t("auth.confirmErrorSubtitle")}
+          subTitle={errorMsg || t("auth.confirmErrorSubtitle")}
           extra={[
+            <Button key="register" onClick={() => navigate("/")}>
+              {t("auth.registerNow") ?? "Register again"}
+            </Button>,
             <Button type="primary" key="home" onClick={() => navigate("/")}>
               {t("auth.backToHome") ?? "Quay lại trang chủ"}
             </Button>,

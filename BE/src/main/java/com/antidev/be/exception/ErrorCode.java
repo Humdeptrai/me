@@ -25,6 +25,7 @@ public enum ErrorCode {
     USER_NOT_AUTHENTICATED(2003, "User not authenticated", HttpStatus.UNAUTHORIZED),
     EMAIL_NOT_FOUND(2004, "Email not found", HttpStatus.NOT_FOUND),
     EMAIL_NOT_VERIFIED(2005, "Email is not verified", HttpStatus.FORBIDDEN),
+    VERIFICATION_FAILED(2006, "Verification failed. The link may have expired. Please register again.", HttpStatus.BAD_REQUEST),
 
     // Role
     ROLE_NOT_FOUND(3001, "Role not found", HttpStatus.NOT_FOUND),

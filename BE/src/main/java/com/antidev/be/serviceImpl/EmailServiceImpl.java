@@ -5,9 +5,9 @@ import com.antidev.be.entity.TemporaryRegistration;
 import com.antidev.be.repository.TemporaryRegistrationRepository;
 import com.antidev.be.service.EmailService;
 import jakarta.mail.internet.MimeMessage;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
-import lombok.experimental.FieldDefaults;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.mail.autoconfigure.MailProperties;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -19,14 +19,23 @@ import java.time.Instant;
 import java.util.Random;
 
 @Service
-@RequiredArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public class EmailServiceImpl implements EmailService {
 
-    JavaMailSender javaMailSender;
-    MailProperties mailProperties;
-    TemporaryRegistrationRepository temporaryRegistrationRepository;
+    private final JavaMailSender javaMailSender;
+    private final MailProperties mailProperties;
+    private final TemporaryRegistrationRepository temporaryRegistrationRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    public EmailServiceImpl(JavaMailSender javaMailSender,
+                            MailProperties mailProperties,
+                            TemporaryRegistrationRepository temporaryRegistrationRepository) {
+        this.javaMailSender = javaMailSender;
+        this.mailProperties = mailProperties;
+        this.temporaryRegistrationRepository = temporaryRegistrationRepository;
+    }
 
     @Override
     public void sendResetPasswordEmail(String toEmail, String resetUrl) {
@@ -45,13 +54,14 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
+    @Transactional
     @Override
     public void sendOtpRegister(CreateUsersRequest user) {
         String otp = String.format("%06d", new Random().nextInt(999999));
 
-        // Delete existing pending registration for this email
-        temporaryRegistrationRepository.findByEmail(user.getEmail())
-                .ifPresent(temporaryRegistrationRepository::delete);
+        // Delete any existing pending registration first — avoids constraint violation
+        temporaryRegistrationRepository.deleteByEmail(user.getEmail());
+        entityManager.flush();
 
         TemporaryRegistration temp = TemporaryRegistration.builder()
                 .email(user.getEmail())
@@ -64,6 +74,7 @@ public class EmailServiceImpl implements EmailService {
                 .otp(otp)
                 .createdAt(Instant.now())
                 .build();
+
         temporaryRegistrationRepository.save(temp);
         log.info("Saved temporary registration for: {}", user.getEmail());
 
@@ -75,14 +86,14 @@ public class EmailServiceImpl implements EmailService {
     public void sendEmailVerification(String toEmail, String name, String otp) {
         String confirmUrl = "http://localhost:5173/register/confirm?email=" + toEmail + "&otp=" + otp;
 
-        String subject = "Confirm Your Registration - Skill Exchange Platform";
+        String subject = "Confirm Your Registration - SkillBridge";
         String content = """
                 <!DOCTYPE html>
                 <html lang="en">
                 <head><meta charset="UTF-8"></head>
                 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
                     <h1>Hello, %s!</h1>
-                    <p>Thank you for registering at <strong>Skill Exchange Platform</strong>.</p>
+                    <p>Thank you for registering at <strong>SkillBridge</strong>.</p>
                     <p>Please click the button below to verify your account:</p>
                     <div style="text-align: center; margin: 20px 0;">
                         <a href="%s" style="display: inline-block; padding: 15px 30px; background-color: #4da6ff; color: #ffffff; text-decoration: none; border-radius: 8px; font-weight: bold;">VERIFY ACCOUNT</a>
@@ -99,10 +110,18 @@ public class EmailServiceImpl implements EmailService {
         sendEmail(toEmail, subject, content);
     }
 
+    @Transactional
     @Override
     public CreateUsersRequest verifyAndGetPendingUser(String email, String otp) {
         TemporaryRegistration temp = temporaryRegistrationRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Verification request not found or expired."));
+
+        // Check if OTP has expired (5 minutes)
+        if (temp.getCreatedAt().plusSeconds(300).isBefore(Instant.now())) {
+            temporaryRegistrationRepository.delete(temp);
+            throw new RuntimeException("Verification code has expired. Please register again.");
+        }
+
         if (!temp.getOtp().equals(otp)) {
             throw new RuntimeException("Invalid verification code.");
         }
@@ -121,6 +140,7 @@ public class EmailServiceImpl implements EmailService {
         return request;
     }
 
+    @Transactional
     @Override
     public void deletePendingUser(String email) {
         temporaryRegistrationRepository.deleteByEmail(email);

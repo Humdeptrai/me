@@ -1,17 +1,18 @@
+name: sep_490_peer_skill_exchange_platform_db
+
 services:
-  postgres:
-    image: 'postgres:latest'
+  sep490-postgres:
+    image: 'postgres:17'
+    container_name: sep490-postgres
     environment:
-      - 'POSTGRES_DB=mydatabase'
-      - 'POSTGRES_PASSWORD=secret'
-      - 'POSTGRES_USER=myuser'
+      - 'POSTGRES_DB=sep_490_peer_skill_exchange_platform_db'
+      - 'POSTGRES_USER=sep490_user'
+      - 'POSTGRES_PASSWORD=sep490_pass'
     ports:
-      - '5432'
-  sqlserver:
-    image: 'mcr.microsoft.com/mssql/server:latest'
-    environment:
-      - 'ACCEPT_EULA=yes'
-      - 'MSSQL_PID=express'
-      - 'MSSQL_SA_PASSWORD=verYs3cret'
-    ports:
-      - '1433'
+      - '5433:5432'
+    volumes:
+      - sep490-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  sep490-pgdata:

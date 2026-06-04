@@ -13,6 +13,7 @@ public interface UserService {
     UserResponse getProfileUser();
     User findByEmail(String email);
     User findByUserId(UUID id);
+    boolean existsByEmail(String email);
     void processForgotPassword(String email);
     void processResetPassword(ResetPasswordRequest request);
     void updateStatus(UUID id, Boolean active);

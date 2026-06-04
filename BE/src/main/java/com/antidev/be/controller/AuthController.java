@@ -1,6 +1,8 @@
 package com.antidev.be.controller;
 
 import com.antidev.be.base.ApiResponse;
+import com.antidev.be.exception.AppException;
+import com.antidev.be.exception.ErrorCode;
 import com.antidev.be.dto.request.auth.LoginGoogleRequest;
 import com.antidev.be.dto.request.auth.LoginRequest;
 import com.antidev.be.dto.request.auth.ResetPasswordRequest;
@@ -79,14 +81,36 @@ public class AuthController {
     }
 
     @GetMapping("/register/confirm")
-    public ResponseEntity<ApiResponse<?>> confirmRegister(@RequestParam String email,
-                                                           @RequestParam String otp) {
-        CreateUsersRequest userRequest = emailService.verifyAndGetPendingUser(email, otp);
+    public ResponseEntity<ApiResponse<LoginResponse>> confirmRegister(@RequestParam String email,
+                                                                       @RequestParam String otp) {
+        // If user already exists, just log them in
+        if (userService.existsByEmail(email)) {
+            LoginResponse tokens = authService.generateTokensForUser(email);
+            return ResponseEntity.ok(ApiResponse.<LoginResponse>builder()
+                    .code(200)
+                    .message("Account already verified. Logged in successfully!")
+                    .result(tokens)
+                    .build());
+        }
+
+        // Verify OTP and get pending registration data
+        CreateUsersRequest userRequest;
+        try {
+            userRequest = emailService.verifyAndGetPendingUser(email, otp);
+        } catch (RuntimeException e) {
+            throw new AppException(ErrorCode.VERIFICATION_FAILED);
+        }
+
+        // Create user and clean up pending registration
         userService.createUser(userRequest);
         emailService.deletePendingUser(email);
-        return ResponseEntity.ok(ApiResponse.<Void>builder()
+
+        // Generate tokens and log in
+        LoginResponse tokens = authService.generateTokensForUser(email);
+        return ResponseEntity.ok(ApiResponse.<LoginResponse>builder()
                 .code(200)
                 .message("Registration successful!")
+                .result(tokens)
                 .build());
     }
 

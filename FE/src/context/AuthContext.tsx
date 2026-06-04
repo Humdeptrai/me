@@ -13,6 +13,16 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+/** Check if a JWT is expired by decoding its payload */
+function isTokenExpired(token: string): boolean {
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    return payload.exp * 1000 < Date.now();
+  } catch {
+    return true;
+  }
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
@@ -22,6 +32,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const fetchCurrentUser = async () => {
     const token = localStorage.getItem("accessToken");
     if (!token) {
+      setUser(null);
+      setIsLoading(false);
+      return;
+    }
+
+    // Proactively clear expired tokens to avoid unnecessary 401 requests
+    if (isTokenExpired(token)) {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
       setUser(null);
       setIsLoading(false);
       return;

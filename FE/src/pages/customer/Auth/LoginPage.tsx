@@ -13,7 +13,6 @@ import { useGoogleLogin } from "@react-oauth/google";
 import authService, {
   type ApiResponse as AuthApiResponse,
   type LoginResponse,
-  type LoginGoogleResponse,
 } from "../../../services/authService";
 import { RegisterForm } from "./RegisterPage";
 import { useAuth } from "../../../context/AuthContext";
@@ -185,7 +184,7 @@ const LoginPage = ({ isOpen, onClose }: LoginPageProps) => {
       setIsLoading(true);
       setErrorMessage("");
       try {
-        const res: AuthApiResponse<LoginGoogleResponse> =
+        const res: AuthApiResponse<LoginResponse> =
           await authService.loginGoogle(codeResponse.code);
         if (res && res.code === 200) {
           const meResponse = await authService.getCurrentUser();
