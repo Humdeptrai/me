@@ -40,6 +40,10 @@ public enum ErrorCode {
     SAVED_POST_NOT_FOUND(4006, "Saved post not found", HttpStatus.NOT_FOUND),
     ALREADY_SAVED(4007, "Post already saved", HttpStatus.BAD_REQUEST),
     INVALID_REQUEST(4008, "Invalid request", HttpStatus.BAD_REQUEST),
+    REPORT_NOT_FOUND(4009, "Report not found", HttpStatus.NOT_FOUND),
+    REPORT_ALREADY_EXISTS(4010, "Report already exists", HttpStatus.BAD_REQUEST),
+    REPORT_ALREADY_PROCESSED(4011, "Report has already been processed", HttpStatus.BAD_REQUEST),
+    INVALID_REPORT_TARGET(4012, "Invalid report target", HttpStatus.BAD_REQUEST),
 
     UNCATEGORIZED_EXCEPTION(9999, "Uncategorized error", HttpStatus.INTERNAL_SERVER_ERROR),
     INVALID_KEY(8888, "Invalid message key", HttpStatus.BAD_REQUEST),
