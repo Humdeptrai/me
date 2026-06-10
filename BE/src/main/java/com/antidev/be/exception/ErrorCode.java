@@ -26,9 +26,20 @@ public enum ErrorCode {
     EMAIL_NOT_FOUND(2004, "Email not found", HttpStatus.NOT_FOUND),
     EMAIL_NOT_VERIFIED(2005, "Email is not verified", HttpStatus.FORBIDDEN),
     VERIFICATION_FAILED(2006, "Verification failed. The link may have expired. Please register again.", HttpStatus.BAD_REQUEST),
+    ACCOUNT_INACTIVE(2007, "Account is inactive", HttpStatus.FORBIDDEN),
 
     // Role
     ROLE_NOT_FOUND(3001, "Role not found", HttpStatus.NOT_FOUND),
+
+    // Community
+    POST_NOT_FOUND(4001, "Post not found", HttpStatus.NOT_FOUND),
+    COMMENT_NOT_FOUND(4002, "Comment not found", HttpStatus.NOT_FOUND),
+    CATEGORY_NOT_FOUND(4003, "Category not found", HttpStatus.NOT_FOUND),
+    CATEGORY_ALREADY_EXISTS(4004, "Category already exists", HttpStatus.BAD_REQUEST),
+    FOLDER_NOT_FOUND(4005, "Folder not found", HttpStatus.NOT_FOUND),
+    SAVED_POST_NOT_FOUND(4006, "Saved post not found", HttpStatus.NOT_FOUND),
+    ALREADY_SAVED(4007, "Post already saved", HttpStatus.BAD_REQUEST),
+    INVALID_REQUEST(4008, "Invalid request", HttpStatus.BAD_REQUEST),
 
     UNCATEGORIZED_EXCEPTION(9999, "Uncategorized error", HttpStatus.INTERNAL_SERVER_ERROR),
     INVALID_KEY(8888, "Invalid message key", HttpStatus.BAD_REQUEST),

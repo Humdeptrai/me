@@ -1,4 +1,9 @@
 spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:BE/.env[.properties]
+
   application:
     name: peer-to-peer-skill-exchange-platform
 
