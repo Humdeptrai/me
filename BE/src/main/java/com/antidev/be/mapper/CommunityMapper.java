@@ -20,6 +20,7 @@ public interface CommunityMapper {
     @Mapping(target = "commentCount", ignore = true)
     @Mapping(target = "saveCount", ignore = true)
     @Mapping(target = "savedByCurrentUser", ignore = true)
+    @Mapping(target = "attachments", ignore = true)
     PostResponse toPostResponse(Post post);
 
     @Mapping(target = "postId", source = "post.postId")
@@ -42,6 +43,10 @@ public interface CommunityMapper {
     List<SavedPostFolderResponse> toSavedPostFolderResponseList(List<SavedPostFolder> folders);
 
     List<SavedPostResponse> toSavedPostResponseList(List<SavedPost> savedPosts);
+
+    PostAttachmentResponse toPostAttachmentResponse(PostAttachment attachment);
+
+    List<PostAttachmentResponse> toPostAttachmentResponseList(List<PostAttachment> attachments);
 }
 
 

@@ -6,6 +6,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -26,6 +27,7 @@ public class PostResponse {
     long commentCount;
     long saveCount;
     boolean savedByCurrentUser;
+    List<PostAttachmentResponse> attachments;
     LocalDateTime createdAt;
     LocalDateTime updatedAt;
 }

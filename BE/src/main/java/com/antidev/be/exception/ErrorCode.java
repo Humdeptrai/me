@@ -44,6 +44,13 @@ public enum ErrorCode {
     REPORT_ALREADY_EXISTS(4010, "Report already exists", HttpStatus.BAD_REQUEST),
     REPORT_ALREADY_PROCESSED(4011, "Report has already been processed", HttpStatus.BAD_REQUEST),
     INVALID_REPORT_TARGET(4012, "Invalid report target", HttpStatus.BAD_REQUEST),
+    ATTACHMENT_NOT_FOUND(4013, "Attachment not found", HttpStatus.NOT_FOUND),
+    FILE_REQUIRED(4014, "File is required", HttpStatus.BAD_REQUEST),
+    FILE_TOO_LARGE(4015, "File is too large", HttpStatus.BAD_REQUEST),
+    FILE_TYPE_NOT_ALLOWED(4016, "File type is not allowed", HttpStatus.BAD_REQUEST),
+    FILE_UPLOAD_FAILED(4017, "File upload failed", HttpStatus.INTERNAL_SERVER_ERROR),
+    MEDIA_LIMIT_EXCEEDED(4018, "Media limit exceeded", HttpStatus.BAD_REQUEST),
+    INVALID_FILE_NAME(4019, "Invalid file name", HttpStatus.BAD_REQUEST),
 
     UNCATEGORIZED_EXCEPTION(9999, "Uncategorized error", HttpStatus.INTERNAL_SERVER_ERROR),
     INVALID_KEY(8888, "Invalid message key", HttpStatus.BAD_REQUEST),

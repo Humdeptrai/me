@@ -15,6 +15,7 @@ import com.antidev.be.exception.ErrorCode;
 import com.antidev.be.mapper.CommunityMapper;
 import com.antidev.be.repository.CategoryRepository;
 import com.antidev.be.repository.CommentRepository;
+import com.antidev.be.repository.PostAttachmentRepository;
 import com.antidev.be.repository.PostEmoteRepository;
 import com.antidev.be.repository.PostRepository;
 import com.antidev.be.repository.SavedPostRepository;
@@ -45,6 +46,7 @@ public class PostServiceImpl implements PostService {
     private final UserRepository userRepository;
     private final CommentRepository commentRepository;
     private final PostEmoteRepository postEmoteRepository;
+    private final PostAttachmentRepository postAttachmentRepository;
     private final SavedPostRepository savedPostRepository;
     private final CommunityMapper communityMapper;
 
@@ -188,6 +190,7 @@ public class PostServiceImpl implements PostService {
         response.setCommentCount(commentCount);
         response.setSaveCount(saveCount);
         response.setSavedByCurrentUser(currentUserId != null && savedPostRepository.existsByPostAndUser(post, new User().builder().userId(currentUserId).build()));
+        response.setAttachments(communityMapper.toPostAttachmentResponseList(postAttachmentRepository.findByPostOrderBySortOrderAscCreatedAtAsc(post)));
         response.setEmoteSummary(EmoteSummaryResponse.builder()
                 .counts(counts)
                 .currentUserEmote(null)

@@ -67,3 +67,18 @@ google:
     uri: ${GOOGLE_URI}
 
 token_reset_password_expire_seconds: 900
+
+community:
+  media:
+    storage-path: uploads/community/posts
+    max-files-per-post: 10
+    image-max-size-mb: 10
+    video-max-size-mb: 100
+    allowed-image-types:
+      - image/jpeg
+      - image/png
+      - image/webp
+    allowed-video-types:
+      - video/mp4
+      - video/webm
+      - video/quicktime
