@@ -3,6 +3,7 @@ package com.antidev.be.dto.response.community;
 import com.antidev.be.constant.NotificationReferenceType;
 import com.antidev.be.constant.NotificationType;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -22,9 +23,14 @@ public class NotificationResponse {
     NotificationType type;
     NotificationReferenceType referenceType;
     UUID referenceId;
+    UUID postId;
+    UUID commentId;
+    UUID parentCommentId;
     NotificationActorResponse actor;
+    NotificationActorResponse recipient;
     String title;
     String content;
+    @JsonProperty("isRead")
     boolean read;
     LocalDateTime readAt;
     LocalDateTime createdAt;

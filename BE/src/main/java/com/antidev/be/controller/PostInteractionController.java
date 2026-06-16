@@ -5,6 +5,7 @@ import com.antidev.be.dto.request.community.AddEmoteRequest;
 import com.antidev.be.dto.request.community.SavePostRequest;
 import com.antidev.be.dto.response.community.EmoteSummaryResponse;
 import com.antidev.be.dto.response.community.SavedPostResponse;
+import com.antidev.be.service.CommentEmoteService;
 import com.antidev.be.service.PostEmoteService;
 import com.antidev.be.service.SavedPostService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,6 +26,7 @@ import java.util.UUID;
 public class PostInteractionController {
 
     PostEmoteService postEmoteService;
+    CommentEmoteService commentEmoteService;
     SavedPostService savedPostService;
 
     @PostMapping("/{postId}/emotes")
@@ -51,6 +53,35 @@ public class PostInteractionController {
         EmoteSummaryResponse response = postEmoteService.getEmoteSummary(postId);
         return ResponseEntity.ok(ApiResponse.<EmoteSummaryResponse>builder()
                 .message("Post emote summary fetched successfully")
+                .result(response)
+                .build());
+    }
+
+
+    @PostMapping("/comments/{commentId}/emotes")
+    public ResponseEntity<ApiResponse<EmoteSummaryResponse>> addCommentEmote(
+            @PathVariable UUID commentId,
+            @Valid @RequestBody AddEmoteRequest request) {
+        EmoteSummaryResponse response = commentEmoteService.addEmote(commentId, request);
+        return ResponseEntity.ok(ApiResponse.<EmoteSummaryResponse>builder()
+                .message("Comment emote updated successfully")
+                .result(response)
+                .build());
+    }
+
+    @DeleteMapping("/comments/{commentId}/emotes")
+    public ResponseEntity<ApiResponse<Void>> removeCommentEmote(@PathVariable UUID commentId) {
+        commentEmoteService.removeEmote(commentId);
+        return ResponseEntity.ok(ApiResponse.<Void>builder()
+                .message("Comment emote removed successfully")
+                .build());
+    }
+
+    @GetMapping("/comments/{commentId}/emotes/summary")
+    public ResponseEntity<ApiResponse<EmoteSummaryResponse>> getCommentEmoteSummary(@PathVariable UUID commentId) {
+        EmoteSummaryResponse response = commentEmoteService.getEmoteSummary(commentId);
+        return ResponseEntity.ok(ApiResponse.<EmoteSummaryResponse>builder()
+                .message("Comment emote summary fetched successfully")
                 .result(response)
                 .build());
     }

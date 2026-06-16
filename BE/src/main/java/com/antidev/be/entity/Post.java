@@ -32,7 +32,7 @@ public class Post extends BaseEntity {
     @Column(length = 255)
     String title;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT")
     String content;
 
     @Enumerated(EnumType.STRING)

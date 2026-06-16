@@ -37,7 +37,7 @@ public class Comment extends BaseEntity {
     @JoinColumn(name = "parent_comment_id")
     Comment parentComment;
 
-    @Column(nullable = false, columnDefinition = "TEXT")
+    @Column(columnDefinition = "TEXT")
     String content;
 
     @Enumerated(EnumType.STRING)

@@ -10,6 +10,10 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface CommunityMapper {
 
+    @Mapping(target = "url", source = "fileUrl")
+    @Mapping(target = "uploader", source = "uploader")
+    PostAttachmentResponse toPostAttachmentResponse(PostAttachment attachment);
+
     UserSummaryResponse toUserSummaryResponse(User user);
 
     CategoryResponse toCategoryResponse(Category category);
@@ -27,6 +31,9 @@ public interface CommunityMapper {
     @Mapping(target = "user", source = "user")
     @Mapping(target = "parentCommentId", source = "parentComment.commentId")
     @Mapping(target = "replies", ignore = true)
+    @Mapping(target = "attachments", ignore = true)
+    @Mapping(target = "replyCount", ignore = true)
+    @Mapping(target = "emoteSummary", ignore = true)
     CommentResponse toCommentResponse(Comment comment);
 
     @Mapping(target = "postCount", ignore = true)
@@ -43,11 +50,4 @@ public interface CommunityMapper {
     List<SavedPostFolderResponse> toSavedPostFolderResponseList(List<SavedPostFolder> folders);
 
     List<SavedPostResponse> toSavedPostResponseList(List<SavedPost> savedPosts);
-
-    PostAttachmentResponse toPostAttachmentResponse(PostAttachment attachment);
-
-    List<PostAttachmentResponse> toPostAttachmentResponseList(List<PostAttachment> attachments);
 }
-
-
-

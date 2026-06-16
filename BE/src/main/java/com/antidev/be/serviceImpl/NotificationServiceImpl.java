@@ -93,8 +93,8 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional
-    public void notifyPostCommented(Post post, User actor) {
-        if (post == null) {
+    public void notifyPostCommented(Post post, Comment comment, User actor) {
+        if (post == null || comment == null) {
             return;
         }
 
@@ -105,8 +105,11 @@ public class NotificationServiceImpl implements NotificationService {
                 NotificationType.POST_COMMENTED,
                 NotificationReferenceType.POST,
                 post.getPostId(),
+                post.getPostId(),
+                comment.getCommentId(),
+                null,
                 actorName + " đã bình luận về bài viết của bạn",
-                null
+                preview(comment.getContent())
         );
     }
 
@@ -124,27 +127,76 @@ public class NotificationServiceImpl implements NotificationService {
                 NotificationType.POST_EMOTED,
                 NotificationReferenceType.POST,
                 post.getPostId(),
+                post.getPostId(),
+                null,
+                null,
                 actorName + " đã bày tỏ cảm xúc về bài viết của bạn",
-                null
+                preview(post.getContent())
         );
     }
 
     @Override
     @Transactional
-    public void notifyCommentReplied(Comment parentComment, User actor) {
-        if (parentComment == null) {
+    public void notifyCommentReplied(Comment parentComment, Comment replyComment, User actor) {
+        if (parentComment == null || replyComment == null) {
             return;
         }
 
+        Post post = replyComment.getPost();
+        UUID postId = post == null ? null : post.getPostId();
         String actorName = getDisplayName(actor);
+
         createNotification(
                 parentComment.getUser(),
                 actor,
                 NotificationType.COMMENT_REPLIED,
                 NotificationReferenceType.COMMENT,
+                replyComment.getCommentId(),
+                postId,
+                replyComment.getCommentId(),
                 parentComment.getCommentId(),
                 actorName + " đã trả lời bình luận của bạn",
-                null
+                preview(replyComment.getContent())
+        );
+
+        if (post != null && post.getAuthor() != null
+                && !sameUser(post.getAuthor(), actor)
+                && !sameUser(post.getAuthor(), parentComment.getUser())) {
+            createNotification(
+                    post.getAuthor(),
+                    actor,
+                    NotificationType.COMMENT_REPLIED,
+                    NotificationReferenceType.COMMENT,
+                    replyComment.getCommentId(),
+                    postId,
+                    replyComment.getCommentId(),
+                    parentComment.getCommentId(),
+                    actorName + " đã trả lời một bình luận trong bài viết của bạn",
+                    preview(replyComment.getContent())
+            );
+        }
+    }
+
+    @Override
+    @Transactional
+    public void notifyCommentEmoted(Comment comment, User actor) {
+        if (comment == null) {
+            return;
+        }
+
+        Post post = comment.getPost();
+        String actorName = getDisplayName(actor);
+        createNotification(
+                comment.getUser(),
+                actor,
+                NotificationType.COMMENT_EMOTED,
+                NotificationReferenceType.COMMENT,
+                comment.getCommentId(),
+                post == null ? null : post.getPostId(),
+                comment.getCommentId(),
+                comment.getParentComment() == null ? null : comment.getParentComment().getCommentId(),
+                actorName + " đã bày tỏ cảm xúc về bình luận của bạn",
+                preview(comment.getContent())
         );
     }
 
@@ -163,6 +215,9 @@ public class NotificationServiceImpl implements NotificationService {
                     NotificationType.REPORT_CREATED,
                     NotificationReferenceType.REPORT,
                     report.getReportId(),
+                    null,
+                    null,
+                    null,
                     "Có báo cáo mới cần xử lý",
                     null
             );
@@ -182,6 +237,9 @@ public class NotificationServiceImpl implements NotificationService {
                 NotificationType.REPORT_RESOLVED,
                 NotificationReferenceType.REPORT,
                 report.getReportId(),
+                null,
+                null,
+                null,
                 "Báo cáo của bạn đã được xử lý",
                 null
         );
@@ -200,6 +258,9 @@ public class NotificationServiceImpl implements NotificationService {
                 NotificationType.REPORT_REJECTED,
                 NotificationReferenceType.REPORT,
                 report.getReportId(),
+                null,
+                null,
+                null,
                 "Báo cáo của bạn đã bị từ chối",
                 null
         );
@@ -211,17 +272,16 @@ public class NotificationServiceImpl implements NotificationService {
             NotificationType type,
             NotificationReferenceType referenceType,
             UUID referenceId,
+            UUID postId,
+            UUID commentId,
+            UUID parentCommentId,
             String title,
             String content
     ) {
         if (recipient == null || type == null || referenceType == null || referenceId == null || !StringUtils.hasText(title)) {
             return;
         }
-        if (actor != null && actor.getUserId() != null && actor.getUserId().equals(recipient.getUserId())) {
-            return;
-        }
-        if (actor != null && notificationRepository.existsByRecipientAndActorAndTypeAndReferenceTypeAndReferenceId(
-                recipient, actor, type, referenceType, referenceId)) {
+        if (sameUser(recipient, actor)) {
             return;
         }
 
@@ -231,6 +291,9 @@ public class NotificationServiceImpl implements NotificationService {
                 .type(type)
                 .referenceType(referenceType)
                 .referenceId(referenceId)
+                .postId(postId)
+                .commentId(commentId)
+                .parentCommentId(parentCommentId)
                 .title(title.trim())
                 .content(normalizeOptionalText(content))
                 .read(false)
@@ -263,7 +326,11 @@ public class NotificationServiceImpl implements NotificationService {
                 .type(notification.getType())
                 .referenceType(notification.getReferenceType())
                 .referenceId(notification.getReferenceId())
+                .postId(notification.getPostId())
+                .commentId(notification.getCommentId())
+                .parentCommentId(notification.getParentCommentId())
                 .actor(toActorResponse(notification.getActor()))
+                .recipient(toActorResponse(notification.getRecipient()))
                 .title(notification.getTitle())
                 .content(notification.getContent())
                 .read(notification.isRead())
@@ -288,6 +355,12 @@ public class NotificationServiceImpl implements NotificationService {
             return DEFAULT_ACTOR_NAME;
         }
         return user.getUserName().trim();
+    }
+
+    private boolean sameUser(User first, User second) {
+        return first != null && second != null
+                && first.getUserId() != null
+                && first.getUserId().equals(second.getUserId());
     }
 
     private User requireActiveCurrentUser() {
@@ -321,5 +394,13 @@ public class NotificationServiceImpl implements NotificationService {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private String preview(String value) {
+        String normalized = normalizeOptionalText(value);
+        if (normalized == null) {
+            return null;
+        }
+        return normalized.length() <= 180 ? normalized : normalized.substring(0, 180) + "...";
     }
 }

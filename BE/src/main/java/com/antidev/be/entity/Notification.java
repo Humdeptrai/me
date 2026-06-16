@@ -13,7 +13,11 @@ import java.util.UUID;
 
 @EqualsAndHashCode(callSuper = true)
 @Entity
-@Table(name = "notifications")
+@Table(name = "notifications", indexes = {
+        @Index(name = "idx_notification_recipient_read", columnList = "recipient_id,is_read"),
+        @Index(name = "idx_notification_post", columnList = "post_id"),
+        @Index(name = "idx_notification_comment", columnList = "comment_id")
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -45,6 +49,15 @@ public class Notification extends BaseEntity {
 
     @Column(name = "reference_id", nullable = false)
     UUID referenceId;
+
+    @Column(name = "post_id")
+    UUID postId;
+
+    @Column(name = "comment_id")
+    UUID commentId;
+
+    @Column(name = "parent_comment_id")
+    UUID parentCommentId;
 
     @Column(nullable = false, length = 255)
     String title;

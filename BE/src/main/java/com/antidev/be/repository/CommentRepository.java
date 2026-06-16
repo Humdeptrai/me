@@ -15,6 +15,7 @@ public interface CommentRepository extends JpaRepository<Comment, UUID> {
 
     List<Comment> findByParentCommentAndStatusOrderByCreatedAtAsc(Comment parentComment, CommentStatus status);
 
+    long countByParentCommentAndStatus(Comment parentComment, CommentStatus status);
+
     long countByPost(Post post);
 }
-

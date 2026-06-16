@@ -1,7 +1,7 @@
 package com.antidev.be.entity;
 
 import com.antidev.be.base.BaseEntity;
-import com.antidev.be.constant.PostAttachmentType;
+import com.antidev.be.constant.AttachmentType;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -11,7 +11,9 @@ import java.util.UUID;
 
 @EqualsAndHashCode(callSuper = true)
 @Entity
-@Table(name = "post_attachments")
+@Table(name = "post_attachments", indexes = {
+        @Index(name = "idx_post_attachment_post", columnList = "post_id")
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -35,24 +37,27 @@ public class PostAttachment extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "attachment_type", nullable = false, length = 20)
-    PostAttachmentType attachmentType;
+    AttachmentType attachmentType;
 
     @Column(name = "file_url", nullable = false, length = 1000)
     String fileUrl;
 
-    @Column(name = "stored_file_name", nullable = false, length = 255)
-    String storedFileName;
+    @Column(name = "public_id", length = 500)
+    String publicId;
 
     @Column(name = "original_file_name", length = 255)
     String originalFileName;
 
-    @Column(name = "content_type", nullable = false, length = 100)
+    @Column(name = "stored_file_name", length = 255)
+    String storedFileName;
+
+    @Column(name = "content_type", length = 100)
     String contentType;
 
     @Column(name = "file_size", nullable = false)
     Long fileSize;
 
-    @Builder.Default
     @Column(name = "sort_order", nullable = false)
+    @Builder.Default
     Integer sortOrder = 0;
 }

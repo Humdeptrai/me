@@ -23,8 +23,10 @@ public class CommentResponse {
     UUID parentCommentId;
     String content;
     CommentStatus status;
+    List<AttachmentResponse> attachments;
+    long replyCount;
+    EmoteSummaryResponse emoteSummary;
     List<CommentResponse> replies;
     LocalDateTime createdAt;
     LocalDateTime updatedAt;
 }
-

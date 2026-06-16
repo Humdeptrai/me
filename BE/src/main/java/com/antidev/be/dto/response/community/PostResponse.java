@@ -24,10 +24,10 @@ public class PostResponse {
     PostStatus status;
     CategoryResponse category;
     EmoteSummaryResponse emoteSummary;
+    List<AttachmentResponse> attachments;
     long commentCount;
     long saveCount;
     boolean savedByCurrentUser;
-    List<PostAttachmentResponse> attachments;
     LocalDateTime createdAt;
     LocalDateTime updatedAt;
 }

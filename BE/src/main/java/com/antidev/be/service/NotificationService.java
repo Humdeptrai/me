@@ -19,11 +19,13 @@ public interface NotificationService {
 
     void markAllAsRead();
 
-    void notifyPostCommented(Post post, User actor);
+    void notifyPostCommented(Post post, Comment comment, User actor);
 
     void notifyPostEmoted(Post post, User actor);
 
-    void notifyCommentReplied(Comment parentComment, User actor);
+    void notifyCommentReplied(Comment parentComment, Comment replyComment, User actor);
+
+    void notifyCommentEmoted(Comment comment, User actor);
 
     void notifyReportCreated(Report report, User actor);
 
